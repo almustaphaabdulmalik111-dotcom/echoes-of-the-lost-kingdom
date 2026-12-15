@@ -1,0 +1,42 @@
+
+name: Build Echoes of the Lost Kingdom APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/**'
+
+jobs:
+  build:
+    name: Build Android Game
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract game project
+        run: |
+          mkdir -p game
+          unzip -o EchoesOfTheLostKingdom_Project.zip -d game
+
+      - name: Check project files
+        run: |
+          test -f game/project.godot
+          test -f game/scenes/main.tscn
+          echo "Game project found successfully"
+
+      - name: Prepare Android export
+        run: |
+          mkdir -p game/build
+          godot --headless --path game --editor --quit
+
+      - name: Upload project validation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: echoes-game-project
+          path: game/
